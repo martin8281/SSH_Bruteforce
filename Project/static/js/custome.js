@@ -234,9 +234,9 @@ function worker(data){
     //   $('.result').html(template);
 }
 
-		var socket = new WebSocket('ws://localhost:8000/ws/output/')
+		var ws_scheme = window.location.protocol === "https:" ? "wss" : "ws";
+		var socket = new WebSocket(ws_scheme + '://' + window.location.host + '/ws/output/');
 		socket.onmessage=function(event){
 			var message=event.data;
             worker(JSON.parse(message));
-
 		}

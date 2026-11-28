@@ -240,6 +240,20 @@ function scan() {
         dataType: 'json'
     });
 }
+
+// Ensure WebSocket connection uses current host/port dynamically
+if (!window.scanSocketInitialized) {
+    window.scanSocketInitialized = true;
+    var ws_scheme = window.location.protocol === "https:" ? "wss" : "ws";
+    var liveSocket = new WebSocket(ws_scheme + '://' + window.location.host + '/ws/output/');
+    liveSocket.onmessage = function(event) {
+        if (typeof worker === "function") {
+            try {
+                worker(JSON.parse(event.data));
+            } catch(e) {}
+        }
+    };
+}
 </script>
 
 </main>
