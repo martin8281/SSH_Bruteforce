@@ -79,6 +79,11 @@ def scan(request):
     port = request.POST.get('port')
     if not port or port == "":
         port = 22
+    else:
+        try:
+            port = int(port)
+        except ValueError:
+            port = 22
 
     # Directory to store uploaded wordlists from desktop
     base_dir = os.path.dirname(os.path.abspath(__file__))
