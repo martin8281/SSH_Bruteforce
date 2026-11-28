@@ -23,54 +23,42 @@
                 return;
             }
 
-            // Validate User List
-            if (isUserUpload) {
-                if (!userFile) {
-                    status = false;
-                    Message("Please choose a user list .txt file from your desktop", 'Error', 'error');
-                    return;
-                }
+            // Check User List: accept uploaded file or entered path
+            if (userFile) {
                 if (!txtExtensionRegex.test(userFile.name)) {
                     status = false;
                     Message("Uploaded user list must be a .txt file", 'Error', 'error');
                     return;
                 }
-            } else {
-                if (userPath === "") {
-                    status = false;
-                    Message("Please enter a user list path", 'Error', 'error');
-                    return;
-                }
+            } else if (userPath !== "") {
                 if (!txtExtensionRegex.test(userPath)) {
                     status = false;
                     Message("Please enter the path of a .txt user file", 'Error', 'error');
                     return;
                 }
+            } else {
+                status = false;
+                Message("Please upload a user list file or enter a path", 'Error', 'error');
+                return;
             }
 
-            // Validate Password List
-            if (isPassUpload) {
-                if (!passwFile) {
-                    status = false;
-                    Message("Please choose a password list .txt file from your desktop", 'Error', 'error');
-                    return;
-                }
+            // Check Password List: accept uploaded file or entered path
+            if (passwFile) {
                 if (!txtExtensionRegex.test(passwFile.name)) {
                     status = false;
                     Message("Uploaded password list must be a .txt file", 'Error', 'error');
                     return;
                 }
-            } else {
-                if (passwPath === "") {
-                    status = false;
-                    Message("Please enter a password list path", 'Error', 'error');
-                    return;
-                }
+            } else if (passwPath !== "") {
                 if (!txtExtensionRegex.test(passwPath)) {
                     status = false;
                     Message("Please enter the path of a .txt password file", 'Error', 'error');
                     return;
                 }
+            } else {
+                status = false;
+                Message("Please upload a password list file or enter a path", 'Error', 'error');
+                return;
             }
 
             if (status) {
@@ -78,13 +66,13 @@
                 formData.append('host', host);
                 formData.append('port', port ? port : 22);
 
-                if (isUserUpload && userFile) {
+                if (userFile) {
                     formData.append('user_file', userFile);
                 } else {
                     formData.append('user', userPath);
                 }
 
-                if (isPassUpload && passwFile) {
+                if (passwFile) {
                     formData.append('passw_file', passwFile);
                 } else {
                     formData.append('passw', passwPath);
