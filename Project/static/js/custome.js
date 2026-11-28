@@ -1,87 +1,129 @@
 
         function scan() {
+            var host = $(".host").val().trim();
+            var port = $(".port").val().trim();
+            var userPath = $(".user").val().trim();
+            var passwPath = $(".passw").val().trim();
 
-            var user = $(".user").val();
-            var host =$(".host").val();
-            var status=true;
-            var passw=$(".passw").val();
-            var port=$(".port").val();
+            var userFileInput = document.getElementById("user_file");
+            var passwFileInput = document.getElementById("passw_file");
+            var userFile = (userFileInput && userFileInput.files.length > 0) ? userFileInput.files[0] : null;
+            var passwFile = (passwFileInput && passwFileInput.files.length > 0) ? passwFileInput.files[0] : null;
 
+            var isUserUpload = $("#user-upload").hasClass("active");
+            var isPassUpload = $("#pass-upload").hasClass("active");
+
+            var status = true;
             var csrftoken = $("input[name=csrfmiddlewaretoken]").val();
             const txtExtensionRegex = /\.txt$/i;
-            if(user==""){
-                status=false;
-                Message("please enter a user list path", 'Error', 'error');
-             }
-             if(passw==""){
-                status=false;
-                Message("please enter a password list path", 'Error', 'error');
-             }
-         if(host==""){
-            status=false;
-            Message("please enter a host name", 'Error', 'error');
-         }
-         if (!txtExtensionRegex.test(user) && user!="") {
-           
-            status=false;
-            Message("Please enter the path of a .txt user file", 'Error', 'error');
-        
-        }
-        if (!txtExtensionRegex.test(passw) && passw!="") {
-           
-            status=false;
-            Message("Please enter the path of a .txt password file", 'Error', 'error');
-        
-        }
-         var data={
-           
-            host:host,
-            passw:passw,
-            user:user,
-            port:port
-           
 
-            
-         }
-      
-if(status){
+            if (host === "") {
+                status = false;
+                Message("Please enter a host name", 'Error', 'error');
+                return;
+            }
 
-            $.ajax({
-                type: 'POST',
-                url: '/scan',
-                headers: {
-                    'X-CSRFToken': csrftoken
-                },
-                data:data,
-                beforeSend: function() {
-                    $(".start_scan").prop("disabled", true);
-                    $(".stoped").hide();
-                    $(".running").show();
-                  
-                },
-                success: function (response) {
-                    if (response.hasOwnProperty('task_id')) {
-                        var taskId = response.task_id;
-                        CheckScanStatus(taskId);
-                    } else if (response.hasOwnProperty('error')) {
+            // Validate User List
+            if (isUserUpload) {
+                if (!userFile) {
+                    status = false;
+                    Message("Please choose a user list .txt file from your desktop", 'Error', 'error');
+                    return;
+                }
+                if (!txtExtensionRegex.test(userFile.name)) {
+                    status = false;
+                    Message("Uploaded user list must be a .txt file", 'Error', 'error');
+                    return;
+                }
+            } else {
+                if (userPath === "") {
+                    status = false;
+                    Message("Please enter a user list path", 'Error', 'error');
+                    return;
+                }
+                if (!txtExtensionRegex.test(userPath)) {
+                    status = false;
+                    Message("Please enter the path of a .txt user file", 'Error', 'error');
+                    return;
+                }
+            }
+
+            // Validate Password List
+            if (isPassUpload) {
+                if (!passwFile) {
+                    status = false;
+                    Message("Please choose a password list .txt file from your desktop", 'Error', 'error');
+                    return;
+                }
+                if (!txtExtensionRegex.test(passwFile.name)) {
+                    status = false;
+                    Message("Uploaded password list must be a .txt file", 'Error', 'error');
+                    return;
+                }
+            } else {
+                if (passwPath === "") {
+                    status = false;
+                    Message("Please enter a password list path", 'Error', 'error');
+                    return;
+                }
+                if (!txtExtensionRegex.test(passwPath)) {
+                    status = false;
+                    Message("Please enter the path of a .txt password file", 'Error', 'error');
+                    return;
+                }
+            }
+
+            if (status) {
+                var formData = new FormData();
+                formData.append('host', host);
+                formData.append('port', port ? port : 22);
+
+                if (isUserUpload && userFile) {
+                    formData.append('user_file', userFile);
+                } else {
+                    formData.append('user', userPath);
+                }
+
+                if (isPassUpload && passwFile) {
+                    formData.append('passw_file', passwFile);
+                } else {
+                    formData.append('passw', passwPath);
+                }
+
+                $.ajax({
+                    type: 'POST',
+                    url: '/scan',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    beforeSend: function() {
+                        $(".start_scan").prop("disabled", true);
+                        $(".stoped").hide();
+                        $(".running").show();
+                    },
+                    success: function (response) {
+                        if (response.hasOwnProperty('task_id')) {
+                            var taskId = response.task_id;
+                            CheckScanStatus(taskId);
+                        } else if (response.hasOwnProperty('error')) {
+                            $(".start_scan").prop("disabled", false);
+                            $(".stoped").show();
+                            $(".running").hide();
+                            Message(response.error, 'Error', 'error');
+                        }
+                    },
+                    error: function (xhr, status, error) {
                         $(".start_scan").prop("disabled", false);
                         $(".stoped").show();
                         $(".running").hide();
-                        Message(response.error, 'Error', 'error');
-                    }
-                },
-                error: function (xhr, status, error) {
-                    $(".start_scan").prop("disabled", false);
-                    $(".stoped").show();
-                    $(".running").hide();
-               
-                  
-                    Message(error, 'Error', 'error');
-                },
-                dataType: 'json'
-         
-            });
-        }
+                        Message(error, 'Error', 'error');
+                    },
+                    dataType: 'json'
+                });
+            }
         }
 
 

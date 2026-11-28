@@ -43,16 +43,50 @@
                 
            
                 <div class="row mb-3">
-                  <label for="inputNumber" class="col-sm-2 col-form-label">User List</label>
+                  <label class="col-sm-2 col-form-label">User List</label>
                   <div class="col-sm-10">
-                    <input id="word_list" placeholder="/wordlist.txt" name="word_list" class="form-control user" type="text" id="formFile">
+                    <ul class="nav nav-pills mb-2" id="userTab" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active btn-sm py-1 px-3" id="user-upload-tab" data-bs-toggle="pill" data-bs-target="#user-upload" type="button" role="tab">📁 Upload from Desktop</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link btn-sm py-1 px-3" id="user-path-tab" data-bs-toggle="pill" data-bs-target="#user-path" type="button" role="tab">📝 Enter Server Path</button>
+                      </li>
+                    </ul>
+                    <div class="tab-content" id="userTabContent">
+                      <div class="tab-pane fade show active" id="user-upload" role="tabpanel">
+                        <input class="form-control user_file" type="file" id="user_file" accept=".txt">
+                        <div class="form-text text-muted">Select a <code>.txt</code> user wordlist from your desktop.</div>
+                      </div>
+                      <div class="tab-pane fade" id="user-path" role="tabpanel">
+                        <input id="word_list" placeholder="e.g. C:\Users\Admin\user.txt" name="word_list" class="form-control user" type="text">
+                        <div class="form-text text-muted">Enter absolute path to user wordlist file.</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
                   
                 <div class="row mb-3">
-                  <label for="inputNumber" class="col-sm-2 col-form-label">Password List</label>
+                  <label class="col-sm-2 col-form-label">Password List</label>
                   <div class="col-sm-10">
-                    <input id="word_list" placeholder="/wordlist.txt" name="word_list" class="form-control passw" type="text" id="formFile">
+                    <ul class="nav nav-pills mb-2" id="passTab" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active btn-sm py-1 px-3" id="pass-upload-tab" data-bs-toggle="pill" data-bs-target="#pass-upload" type="button" role="tab">📁 Upload from Desktop</button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link btn-sm py-1 px-3" id="pass-path-tab" data-bs-toggle="pill" data-bs-target="#pass-path" type="button" role="tab">📝 Enter Server Path</button>
+                      </li>
+                    </ul>
+                    <div class="tab-content" id="passTabContent">
+                      <div class="tab-pane fade show active" id="pass-upload" role="tabpanel">
+                        <input class="form-control passw_file" type="file" id="passw_file" accept=".txt">
+                        <div class="form-text text-muted">Select a <code>.txt</code> password wordlist from your desktop.</div>
+                      </div>
+                      <div class="tab-pane fade" id="pass-path" role="tabpanel">
+                        <input id="word_list" placeholder="e.g. C:\Users\Admin\pass.txt" name="word_list" class="form-control passw" type="text">
+                        <div class="form-text text-muted">Enter absolute path to password wordlist file.</div>
+                      </div>
+                    </div>
                   </div>
                 </div>
 

@@ -73,26 +73,46 @@ def Dashboard(request,page=None):
 def scan(request):
     isExist = True
     
-   
     host = request.POST.get('host')
-    user = request.POST.get('user')
-    passw = request.POST.get('passw')
+    user = request.POST.get('user', '')
+    passw = request.POST.get('passw', '')
     port = request.POST.get('port')
-    if port=="":
-        port=22
+    if not port or port == "":
+        port = 22
 
-    
+    # Directory to store uploaded wordlists from desktop
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    upload_dir = os.path.join(base_dir, 'uploads')
+    os.makedirs(upload_dir, exist_ok=True)
 
-    if user !="":
+    if 'user_file' in request.FILES:
+        uploaded_user = request.FILES['user_file']
+        user = os.path.join(upload_dir, f"user_{uploaded_user.name}")
+        with open(user, 'wb+') as destination:
+            for chunk in uploaded_user.chunks():
+                destination.write(chunk)
+
+    if 'passw_file' in request.FILES:
+        uploaded_passw = request.FILES['passw_file']
+        passw = os.path.join(upload_dir, f"pass_{uploaded_passw.name}")
+        with open(passw, 'wb+') as destination:
+            for chunk in uploaded_passw.chunks():
+                destination.write(chunk)
+
+    if user != "":
+        user = os.path.abspath(user)
         isExist = os.path.exists(user)
-        if passw !="":
-            isExist = os.path.exists(passw)
-  
+        if passw != "":
+            passw = os.path.abspath(passw)
+            isExist = isExist and os.path.exists(passw)
+        else:
+            isExist = False
+    else:
+        isExist = False
+
     if isExist:
-        #task = scan_dir.delay(scan_name,host_name,"/home/kali/Desktop/MiniProject/Directory Brutforcer/Breacher/paths.txt",fast_scan,extension,custom_prefix)
-        task = crack.apply_async(args=[host, user,passw,port])
+        task = crack.apply_async(args=[host, user, passw, port])
         task_id = task.id
-   # print(task.get())
         return JsonResponse({'task_id': task_id})
     else:
         return JsonResponse({'error': "Wordlist Not Found"})
