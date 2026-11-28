@@ -4,12 +4,21 @@ from app.tasks import check  # Replace 'your_app_name' with the actual name of y
 
 class RealtimeOutput(AsyncWebsocketConsumer):
     async def connect(self):
-        await self.channel_layer.group_add('output', self.channel_name)
-        await self.accept()
+        try:
+            await self.channel_layer.group_add('output', self.channel_name)
+            await self.accept()
+        except Exception:
+            pass
 
-    async def disconnect(self):
-        await self.channel_layer.group_discard('output', self.channel_name)
+    async def disconnect(self, close_code=None):
+        try:
+            await self.channel_layer.group_discard('output', self.channel_name)
+        except Exception:
+            pass
 
     async def send_output(self, event):
-        message=event['text']
-        await self.send(message)
+        try:
+            message=event['text']
+            await self.send(message)
+        except Exception:
+            pass
